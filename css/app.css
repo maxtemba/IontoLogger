@@ -1,0 +1,1362 @@
+/*
+ * Text is 17 for titles, 15 as the base, 13 for details and 11 for labels.
+ * Setup questions are 24. Text fields are 16, so iOS does not zoom in.
+ *
+ * Space is 6 below labels, 8 between cards, chips and rows, 12 inside cards
+ * from top to bottom, and 16 from the edges and around every line.
+ */
+:root {
+  color-scheme: dark;
+
+  --bg: #0d0d0d;
+  --surface: #171717;
+  --surface-hover: #1e1e1e;
+  --border: #2b2b2b;
+  --border-strong: #3d3d3d;
+  --outline: #4a4a4a;
+  --text: #ececec;
+  --text-muted: #8e8e8e;
+  --text-faint: #6e6e6e;
+  --forecast: #6fcf97;
+  --danger: #e5746d;
+  --active-bg: #fff;
+  --active-text: #0d0d0d;
+  --active-hover: #e8e8e8;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --ease: 0.14s ease;
+  --settle: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* Blue when dry, green when perfect, orange when sweaty. Each is clear on the
+   dark page and on a white card. */
+.sweat-1,
+.sweat-2 {
+  --sweat: #6f94c6;
+}
+
+.sweat-3 {
+  --sweat: #44a16a;
+}
+
+.sweat-4,
+.sweat-5 {
+  --sweat: #c4823a;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Like a native app: no text selection and no long-press menu. */
+html {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.4;
+  margin: 0;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+.switch:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Titles of pages, sheets and sections share one size. */
+.page-title,
+.section-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.section-title {
+  line-height: 1.3;
+}
+
+/* Page */
+.app {
+  /* A little room below the status bar. */
+  --top: calc(env(safe-area-inset-top) + 16px);
+
+  margin: 0 auto;
+  max-width: 860px;
+  padding: 0 max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+.app.wide {
+  max-width: 1240px;
+}
+
+.app.narrow {
+  max-width: 560px;
+}
+
+/* Stays at the top, so nothing scrolls below the clock. */
+.header {
+  align-items: center;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: var(--top) 0 16px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.header .page-title {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.title-dot {
+  color: var(--outline);
+  font-weight: 400;
+}
+
+.location-btn,
+.date-btn {
+  align-items: center;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: flex;
+  gap: 4px;
+  margin: -2px -4px;
+  padding: 2px 4px;
+}
+
+.location-btn.unset {
+  color: var(--text-muted);
+}
+
+/* Only a long city gives way. */
+.location-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.date-btn,
+.icon-btn {
+  flex-shrink: 0;
+}
+
+.location-btn svg,
+.date-btn svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Lies invisibly over the date and opens the date picker of the system. */
+.date-input {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  height: calc(100% + 16px);
+  inset: -8px -4px;
+  margin: 0;
+  opacity: 0;
+  padding: 0;
+  position: absolute;
+  width: calc(100% + 8px);
+}
+
+.date-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  height: auto;
+  inset: 0;
+  position: absolute;
+  width: auto;
+}
+
+.icon-btn {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  display: flex;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
+}
+
+/* Fingers need 44px, so small controls react a little beyond their edge. */
+.icon-btn,
+.location-btn,
+.date-btn,
+.chip,
+.step-btn,
+.segments button,
+.scale-step {
+  position: relative;
+}
+
+.icon-btn::after,
+.location-btn::after,
+.chip::after,
+.step-btn::after,
+.segments button::after,
+.scale-step::after {
+  content: '';
+  inset: -6px;
+  position: absolute;
+}
+
+.location-btn::after {
+  inset: -8px -4px;
+}
+
+.chip::after {
+  inset: -5px;
+}
+
+.step-btn::after {
+  inset: -7px -4px;
+}
+
+.segments button::after {
+  inset: -5px 0;
+}
+
+/* The numbers below the scale belong to its steps. */
+.scale-step::after {
+  inset: 0 0 -14px;
+}
+
+/* Day */
+.day-row {
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  display: inline-flex;
+  font-size: 13px;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px 0 8px;
+  white-space: nowrap;
+}
+
+.chip.on {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.chip.static {
+  font-variant-numeric: tabular-nums;
+}
+
+.chip.static svg {
+  color: var(--text-muted);
+}
+
+.chip.suggested {
+  border-color: var(--forecast);
+  color: var(--forecast);
+}
+
+/* The same check box in cards and chips. It means logged for the day. */
+.check-box,
+.chip .box {
+  align-items: center;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-xs);
+  display: flex;
+  flex-shrink: 0;
+  height: 20px;
+  justify-content: center;
+  width: 20px;
+}
+
+.chip .box {
+  border-radius: 5px;
+  height: 16px;
+  width: 16px;
+}
+
+.chip.radio .box {
+  border-radius: 999px;
+}
+
+.check-box svg,
+.chip .box svg {
+  height: 12px;
+  opacity: 0;
+  transition: opacity var(--ease);
+  width: 12px;
+}
+
+.chip .box svg {
+  height: 10px;
+  width: 10px;
+}
+
+.card.active .check-box {
+  background: var(--active-text);
+  border-color: var(--active-text);
+  color: var(--active-bg);
+}
+
+.chip.on .box {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+  color: var(--active-text);
+}
+
+.chip.suggested .box {
+  background: var(--forecast);
+  border-color: var(--forecast);
+}
+
+.card.active .check-box svg,
+.chip.on .box svg {
+  opacity: 1;
+}
+
+/* Areas */
+.areas {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.area-row {
+  align-items: start;
+  display: grid;
+  gap: 0 24px;
+}
+
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.area-divider {
+  background: var(--border);
+  height: 1px;
+}
+
+/* Side by side, the line reaches the lines above and below the areas. */
+.area-row .area-divider {
+  align-self: stretch;
+  height: auto;
+  margin: -16px 0;
+}
+
+/* Cards */
+.card-header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  min-height: 48px;
+}
+
+.card.active .card-header {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+  color: var(--active-text);
+}
+
+.card.open .card-header {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.card-main,
+.card-check {
+  align-items: center;
+  display: flex;
+}
+
+.card-main {
+  flex: 1;
+  gap: 12px;
+  justify-content: space-between;
+  padding-left: 15px;
+}
+
+.card-check {
+  padding: 0 15px 0 12px;
+}
+
+.card-title {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  font-weight: 500;
+  gap: 12px;
+}
+
+/* A long note breaks into two lines of about the same length. */
+.card-value,
+.card-plan {
+  color: #515151;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: right;
+  text-wrap: balance;
+}
+
+.card-plan {
+  color: var(--text-muted);
+}
+
+.card-plan.due {
+  color: var(--forecast);
+  font-weight: 600;
+}
+
+.card-plan.due span {
+  color: var(--text);
+}
+
+.sweat-score::before {
+  background: var(--sweat);
+  border-radius: 999px;
+  content: '';
+  display: inline-block;
+  height: 10px;
+  margin-right: 6px;
+  width: 10px;
+}
+
+.card-drawer {
+  border: 1px dashed var(--border-strong);
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+  border-top: none;
+  display: none;
+  padding: 12px 16px;
+}
+
+.card.open .card-drawer {
+  display: block;
+}
+
+/* Green belongs to the forecast. The line above the drawer stays grey. */
+.card.due .card-header,
+.card.due .card-drawer {
+  border-color: var(--forecast);
+}
+
+.card.due.open .card-header {
+  border-bottom-color: var(--border);
+}
+
+/* Treatment */
+.field-row {
+  align-items: end;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.field,
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-section {
+  margin-top: 12px;
+}
+
+.field-label {
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+  gap: 2px 6px;
+  justify-content: space-between;
+  letter-spacing: 0.06em;
+  line-height: 12px;
+  text-transform: uppercase;
+}
+
+/* What was suggested, where an entry differs from it. */
+.hint {
+  color: var(--forecast);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.chip-row .hint {
+  align-self: center;
+  font-size: 13px;
+}
+
+.stepper {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+}
+
+.stepper.suggested {
+  border-color: var(--forecast);
+}
+
+.stepper.suggested .step-value {
+  color: var(--forecast);
+}
+
+.step-btn {
+  border-radius: var(--radius-xs);
+  font-size: 17px;
+  height: 30px;
+  width: 36px;
+}
+
+.step-btn:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.step-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.step-unit {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-left: 2px;
+}
+
+/* Sweatiness */
+.scale-words {
+  color: var(--text-muted);
+  display: grid;
+  font-size: 13px;
+  grid-template-columns: 1fr auto 1fr;
+  line-height: 16px;
+  margin-bottom: 4px;
+}
+
+.scale-words > :last-child:not(:first-child) {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.scale-words strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.sweat-word {
+  color: var(--sweat);
+}
+
+/* Each step can be tapped up to halfway to the next one. The ticks of 1 and 5
+   are 7px from the edges, so the thumb ends right at the edge. */
+.scale {
+  display: grid;
+  grid-template-columns:
+    calc(12.5% + 5.25px) repeat(3, 1fr)
+    calc(12.5% + 5.25px);
+  height: 38px;
+  position: relative;
+}
+
+.scale::before {
+  background: var(--border-strong);
+  content: '';
+  height: 1px;
+  left: 7px;
+  position: absolute;
+  right: 7px;
+  top: 50%;
+}
+
+.scale-step {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.scale-step:first-child {
+  padding-right: calc(100% - 14px);
+}
+
+.scale-step:last-child {
+  padding-left: calc(100% - 14px);
+}
+
+/* 3 is the tallest, then come the two ends. */
+.tick {
+  background: var(--outline);
+  border-radius: 1px;
+  height: 10px;
+  width: 1.5px;
+}
+
+.scale-step:first-child .tick,
+.scale-step:last-child .tick {
+  height: 14px;
+}
+
+.scale-step.target .tick {
+  background: var(--text-muted);
+  height: 18px;
+}
+
+.scale-step.predicted .tick {
+  background: var(--forecast);
+  width: 2px;
+}
+
+.scale-step.selected .tick {
+  background: var(--sweat);
+  border: 2.5px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px var(--bg);
+  height: 14px;
+  width: 14px;
+}
+
+.scale-numbers {
+  color: var(--text-muted);
+  display: flex;
+  font-size: 11px;
+  justify-content: space-between;
+  line-height: 14px;
+  text-align: center;
+}
+
+.scale-numbers span {
+  width: 14px;
+}
+
+.scale-numbers .target {
+  color: var(--text);
+}
+
+/* Forecast. The days lie on top of the charts as columns, so a tap anywhere on
+   a day opens it. */
+.forecast {
+  --chart-height: 62px;
+  --chart-name: 84px;
+
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 16px;
+  position: relative;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 8px;
+  padding: 7px 0;
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: var(--chart-name) 1fr;
+  height: var(--chart-height);
+  padding: 0 7px 0 15px;
+}
+
+.chart-row + .chart-row {
+  box-shadow: 0 -1px var(--border);
+}
+
+.chart-name {
+  align-self: center;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.chart-note {
+  color: var(--text-muted);
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+  text-wrap: balance;
+}
+
+/* The drawing stretches with the screen, its lines keep their width. */
+.chart-plot {
+  height: 100%;
+  width: 100%;
+}
+
+.chart-plot * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The target */
+.chart-plot line {
+  shape-rendering: crispedges;
+  stroke: var(--border-strong);
+}
+
+.chart-plot polyline {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.chart-plot .ahead {
+  stroke: var(--forecast);
+  stroke-dasharray: 2 4;
+}
+
+.chart-days {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  inset: 16px 8px 0 calc(var(--chart-name) + 16px);
+  position: absolute;
+}
+
+.chart-day {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-day:disabled {
+  cursor: default;
+}
+
+.chart-letter {
+  font-size: 11px;
+  line-height: 22px;
+  margin-bottom: 11px;
+}
+
+.chart-day.today .chart-letter {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* The box of the open day goes around all its areas. */
+.chart-box {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 40px;
+  padding: 3px 0;
+  width: 100%;
+}
+
+.chart-day:active .chart-box {
+  border-color: var(--outline);
+}
+
+.chart-day.selected .chart-box {
+  border-color: #fff;
+}
+
+.chart-cell {
+  height: var(--chart-height);
+  position: relative;
+}
+
+/* A color means that the day was off, so a perfect one is grey. */
+.chart-dot {
+  background: var(--sweat);
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--surface);
+  height: 10px;
+  left: 50%;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 10px;
+}
+
+.chart-dot.sweat-3 {
+  background: #a6a6a6;
+}
+
+.ahead .chart-dot {
+  background: var(--surface);
+  border: 2px solid var(--forecast);
+}
+
+/* A planned treatment is an outline, a done one is filled. */
+.chart-bolt {
+  color: var(--forecast);
+  left: 50%;
+  position: absolute;
+  top: calc(50% + 9px);
+  transform: translateX(-50%);
+}
+
+.chart-bolt.above {
+  top: calc(50% - 19px);
+}
+
+.chart-bolt svg {
+  display: block;
+  height: 10px;
+  stroke-width: 2.4;
+  width: 10px;
+}
+
+.chart-bolt.done {
+  color: var(--text-faint);
+}
+
+.chart-bolt.done svg {
+  fill: currentcolor;
+  stroke-width: 1.5;
+}
+
+/* Setup and settings */
+.progress {
+  display: flex;
+  gap: 6px;
+  margin: var(--top) 0 24px;
+}
+
+.progress span {
+  background: var(--border);
+  border-radius: 2px;
+  flex: 1;
+  height: 3px;
+}
+
+.progress .on {
+  background: #fff;
+}
+
+.setup-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0 0 16px;
+  text-wrap: balance;
+}
+
+.set-section {
+  margin-bottom: 16px;
+}
+
+.set-section + .set-section {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.set-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.section-title + .set-list {
+  margin-top: 8px;
+}
+
+.set-list > * + * {
+  box-shadow: 0 -1px var(--border);
+}
+
+.set-row {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 500;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 15px;
+  text-align: left;
+  width: 100%;
+}
+
+.set-icon {
+  color: var(--text-muted);
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  width: 18px;
+}
+
+.set-title {
+  flex: 1;
+}
+
+.set-row.danger,
+.set-row.danger .set-icon,
+.btn.danger {
+  color: var(--danger);
+}
+
+.set-note {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.switch {
+  appearance: none;
+  background: var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  height: 26px;
+  margin: 0;
+  position: relative;
+  transition: background 0.2s ease;
+  width: 44px;
+}
+
+.switch::before {
+  background: #fff;
+  border-radius: 999px;
+  content: '';
+  height: 22px;
+  left: 2px;
+  position: absolute;
+  top: 2px;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--settle);
+  width: 22px;
+}
+
+.switch:checked {
+  background: var(--active-bg);
+}
+
+.switch:checked::before {
+  background: var(--active-text);
+  transform: translateX(18px);
+}
+
+.device-row {
+  align-items: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr auto;
+  padding: 12px 15px;
+}
+
+.device-row .text-input {
+  grid-column: 1 / -1;
+}
+
+.segments {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: 2px;
+  justify-self: start;
+  padding: 2px;
+}
+
+.segments button {
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-size: 13px;
+  height: 34px;
+  min-width: 48px;
+  padding: 0 12px;
+}
+
+.segments .on {
+  background: var(--active-bg);
+  color: var(--active-text);
+  font-weight: 500;
+}
+
+/* Hangs below the last device like the drawer of an open card. */
+.add-btn {
+  border: 1px dashed var(--border-strong);
+  border-radius: 0 0 var(--radius) var(--radius);
+  border-top: none;
+  color: var(--text-muted);
+  min-height: 48px;
+  width: 100%;
+}
+
+.set-list:has(+ .add-btn) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Text fields are the only place where text can be selected. */
+.text-input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  flex: 1;
+  font: inherit;
+  font-size: 16px;
+  height: 44px;
+  padding: 0 12px;
+  transition: border-color var(--ease);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.text-input:focus {
+  border-color: var(--text-muted);
+  outline: none;
+}
+
+.text-input::placeholder {
+  color: var(--text-faint);
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.btn {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  font-weight: 500;
+  gap: 8px;
+  height: 48px;
+  justify-content: center;
+}
+
+.btn-row .btn {
+  flex: 1;
+}
+
+.btn.primary,
+.small-btn {
+  background: var(--active-bg);
+  border-color: var(--active-bg);
+  color: var(--active-text);
+}
+
+.small-btn {
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.link-btn {
+  color: var(--text-muted);
+  height: 48px;
+  width: 100%;
+}
+
+/* Install */
+.install {
+  padding-top: calc(var(--top) + 4vh);
+}
+
+/* The icon has the color of the page, so its shape needs an edge. */
+.install-icon {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  display: block;
+  height: 64px;
+  margin-bottom: 24px;
+  width: 64px;
+}
+
+.lead {
+  color: var(--text-muted);
+  margin: -8px 0 24px;
+}
+
+.install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding-left: 22px;
+}
+
+.install-steps b {
+  font-weight: 600;
+}
+
+.install-steps svg {
+  margin: 0 2px;
+  vertical-align: -4px;
+}
+
+.install .btn {
+  margin-bottom: 8px;
+  width: 100%;
+}
+
+/* Sheets */
+.sheet-backdrop {
+  animation: fade-in 0.2s ease;
+  background: rgb(0 0 0 / 60%);
+  inset: 0;
+  position: fixed;
+  z-index: 3;
+}
+
+.sheet {
+  animation: sheet-in 0.22s var(--settle);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  inset: max(14vh, calc(env(safe-area-inset-top) + 16px)) 0 auto;
+  margin: auto;
+  padding: 16px;
+  position: fixed;
+  width: min(420px, calc(100% - 32px));
+  z-index: 3;
+}
+
+/* A question stands in the middle, like an alert of the system. */
+.sheet.question {
+  height: fit-content;
+  inset: 0;
+  max-width: 320px;
+}
+
+.sheet .btn-row {
+  margin-top: 4px;
+}
+
+.sheet-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sheet-text {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.city-form {
+  display: flex;
+  gap: 8px;
+}
+
+.toast {
+  background: #262626;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px));
+  font-size: 13px;
+  left: 50%;
+  max-width: calc(100% - 36px);
+  opacity: 0;
+  padding: 8px 14px;
+  pointer-events: none;
+  position: fixed;
+  text-align: center;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+  z-index: 3;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* What can be pressed eases its colors and dips a little. */
+.add-btn,
+.btn,
+.card-header,
+.chart-box,
+.check-box,
+.chip,
+.date-btn,
+.icon-btn,
+.link-btn,
+.location-btn,
+.segments button,
+.set-row,
+.small-btn,
+.step-btn {
+  transition:
+    background var(--ease),
+    color var(--ease),
+    border-color var(--ease),
+    transform 0.12s ease;
+}
+
+.btn:active,
+.card-header:has(.card-main:active) {
+  transform: scale(0.98);
+}
+
+.card-check:active .check-box,
+button.chip:active,
+.icon-btn:active,
+.step-btn:not(:disabled):active,
+.small-btn:active,
+.segments button:active {
+  transform: scale(0.94);
+}
+
+/* Rows of a list light up instead, like in the settings of iOS. */
+button.set-row:active,
+.add-btn:active {
+  background: var(--surface-hover);
+}
+
+/* Mouse only. A check box previews its next state. */
+@media (hover: hover) {
+  .card-header:hover,
+  button.set-row:hover,
+  .icon-btn:hover,
+  .btn:not(.primary):hover,
+  .step-btn:not(:disabled):hover {
+    background: var(--surface-hover);
+  }
+
+  .card.active .card-header:hover,
+  .btn.primary:hover,
+  .small-btn:hover {
+    background: var(--active-hover);
+  }
+
+  .location-btn:hover,
+  .date-btn:hover {
+    background: var(--surface);
+  }
+
+  button.chip:hover,
+  .icon-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .segments button:not(.on):hover,
+  .add-btn:hover,
+  .link-btn:hover {
+    color: var(--text);
+  }
+
+  .card-check:hover .check-box,
+  .chip:hover .box {
+    border-color: var(--text-muted);
+  }
+
+  .card-check:hover .check-box svg,
+  .chip:hover .box svg {
+    opacity: 0.4;
+  }
+
+  .add-btn:hover,
+  .text-input:hover:not(:focus),
+  .chart-day:not(.selected, :disabled):hover .chart-box {
+    border-color: var(--outline);
+  }
+
+  .scale-step:not(.selected):hover .tick {
+    background: var(--bg);
+    border-radius: 999px;
+    box-shadow:
+      inset 0 0 0 1.5px var(--text-muted),
+      0 0 0 3px var(--bg);
+    height: 14px;
+    width: 14px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

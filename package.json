@@ -1,0 +1,21 @@
+{
+  "name": "iontologger",
+  "description": "Tracks iontophoresis and predicts when the next treatment is due",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "format": "prettier --write js css tools *.js",
+    "lint": "eslint . && prettier --check js css tools *.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  },
+  "prettier": {
+    "bracketSpacing": false,
+    "singleQuote": true
+  }
+}
